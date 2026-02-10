@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Genuis Baccarat • Premium</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:12px;
+ font-family:"Segoe UI",Arial;
+ background:radial-gradient(circle at top,#2a2a2a 0%,#050505 65%);
+ color:#eee;
+}
+
+/* ===== LOGIN / EXPIRE ===== */
+#loginScreen{
+ position:fixed;
+ inset:0;
+ background:radial-gradient(circle at top,#222,#000 70%);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ z-index:9999;
+}
+
+.login-box{
+ background:linear-gradient(180deg,#111,#000);
+ padding:26px 28px;
+ border-radius:16px;
+ width:340px;
+ box-shadow:
+  0 0 30px rgba(255,215,0,.25),
+  inset 0 0 0 1px rgba(255,215,0,.25);
+ text-align:center;
+}
+
+.login-box h2{
+ margin:0 0 14px;
+ color:#ffd700;
+ letter-spacing:1px;
+}
+
+.login-box input{
+ width:100%;
+ padding:10px;
+ margin-bottom:10px;
+ border-radius:8px;
+ border:none;
+ font-size:15px;
+ outline:none;
+}
+
+.login-box button{
+ width:100%;
+ padding:10px;
+ border:none;
+ border-radius:10px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+ background:linear-gradient(#ffd700,#b7950b);
+ color:#000;
+}
+
+.login-error{
+ color:#ff5c5c;
+ font-size:13px;
+ margin-top:8px;
+ display:none;
+}
+
+/* ===== MAIN APP ===== */
+#app{display:none}
+
+.container{
+ max-width:1450px;
+ margin:auto;
+ background:linear-gradient(180deg,#141414,#0b0b0b);
+ padding:18px;
+ border-radius:16px;
+ box-shadow:
+  0 0 40px rgba(255,215,0,.18),
+  inset 0 0 0 1px rgba(255,215,0,.18);
+}
+
+h1{
+ text-align:center;
+ color:#ffd700;
+ margin:6px 0 4px;
+ letter-spacing:1px;
+ text-shadow:0 0 10px rgba(255,215,0,.4);
+}
+
+/* แสดงวันหมดอายุ */
+.expire-box{
+ text-align:center;
+ font-size:13px;
+ margin-bottom:12px;
+ color:#ffcc66;
+ opacity:.9;
+}
+
+.controls{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:10px;
+ margin-bottom:12px;
+}
+
+button{
+ padding:10px 20px;
+ font-size:15px;
+ font-weight:600;
+ border:none;
+ border-radius:10px;
+ cursor:pointer;
+ color:#fff;
+ box-shadow:
+  inset 0 0 0 1px rgba(255,255,255,.18),
+  0 6px 14px rgba(0,0,0,.7);
+ transition:.18s;
+}
+button:hover{transform:translateY(-1px);opacity:.92}
+
+.player{background:linear-gradient(#3498db,#1f4f7a)}
+.banker{background:linear-gradient(#e74c3c,#7f1d1d)}
+.tie{background:linear-gradient(#2ecc71,#1e8449)}
+.undo{background:linear-gradient(#9b59b6,#5e3370)}
+.clear{background:linear-gradient(#95a5a6,#5f6a6a)}
+
+.stats{text-align:center;font-size:16px;margin-bottom:12px}
+
+.road-wrapper{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:14px;
+ margin-bottom:14px;
+}
+
+.road{
+ background:linear-gradient(180deg,#000,#090909);
+ padding:12px;
+ border-radius:14px;
+ box-shadow:
+  inset 0 0 0 1px rgba(255,215,0,.18),
+  0 0 16px rgba(0,0,0,.9);
+}
+.road h3{text-align:center;margin:0 0 6px;color:#ffd700}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(60,26px);
+ grid-template-rows:repeat(6,26px);
+ gap:3px;
+ overflow:hidden;
+}
+
+.cell{
+ width:26px;height:26px;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ font-size:13px;font-weight:bold;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);
+}
+.B{background:#c0392b}
+.P{background:#2980b9}
+.T{background:#27ae60;font-size:11px}
+
+.analysis-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+ gap:14px;
+}
+
+.analysis{
+ background:linear-gradient(180deg,#060606,#121212);
+ padding:14px;
+ border-radius:16px;
+ box-shadow:
+  inset 0 0 0 1px rgba(255,215,0,.22),
+  0 0 14px rgba(0,0,0,.9);
+}
+
+.analysis h3{margin:0 0 4px;color:#ffd700;font-size:14px}
+.desc{font-size:12px;color:#bfbfbf}
+.per{font-size:13px;margin-top:2px}
+
+.best{
+ color:#00ff99;
+ font-weight:900;
+ font-size:3em;
+ line-height:1;
+ text-shadow:0 0 14px rgba(0,255,153,.9);
+ animation:blink .9s infinite;
+}
+@keyframes blink{50%{opacity:.35}}
+
+.dna-row{font-size:15px;word-break:break-all;margin-top:4px}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+ <div class="login-box">
+  <h2>🔒 LOGIN</h2>
+  <input id="user" placeholder="User">
+  <input id="pass" type="password" placeholder="Password">
+  <button onclick="login()">เข้าสู่ระบบ</button>
+  <div class="login-error" id="loginError">User / Password ไม่ถูกต้อง หรือ โปรแกรมหมดอายุ</div>
+ </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div class="container">
+<h1>🧠 Genuis Baccarat</h1>
+<div class="expire-box" id="expireText"></div>
+
+<div class="controls">
+<button class="player" onclick="addResult('P')">PLAYER</button>
+<button class="banker" onclick="addResult('B')">BANKER</button>
+<button class="tie" onclick="addResult('T')">TIE</button>
+<button class="undo" onclick="undo()">UNDO</button>
+<button class="clear" onclick="clearAll()">CLEAR</button>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<div class="road-wrapper">
+ <div class="road"><h3>Bead Road</h3><div class="grid" id="bead"></div></div>
+ <div class="road"><h3>Big Road</h3><div class="grid" id="bigroad"></div></div>
+</div>
+
+<div class="analysis-grid" id="analysisGrid"></div>
+</div>
+</div>
+
+<script>
+/* ===== EXPIRE DATE ===== */
+const EXPIRE_DATE = new Date("2026-02-17T23:59:59");
+
+function formatThaiDate(d){
+ const months=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+ return `${d.getDate()} ${months[d.getMonth()]} พ.ศ. ${d.getFullYear()+543}`;
+}
+
+expireText.textContent = "หมดอายุ: " + formatThaiDate(EXPIRE_DATE);
+
+function login(){
+ const now = new Date();
+ if(now > EXPIRE_DATE){
+  loginError.style.display="block";
+  loginError.textContent="โปรแกรมหมดอายุแล้ว";
+  return;
+ }
+ if(user.value==="1234" && pass.value==="1234"){
+  loginScreen.style.display="none";
+  app.style.display="block";
+ }else{
+  loginError.style.display="block";
+ }
+}
+
+/* ===== ORIGINAL LOGIC (ไม่แตะ) ===== */
+let history=[]
+let STRATEGY_COUNT=14
+let last=Array(STRATEGY_COUNT).fill(null)
+let dna=Array.from({length:STRATEGY_COUNT},()=>[])
+
+function addResult(r){
+ history.push(r)
+ if(r!=='T'){
+  last.forEach((rec,i)=>{ if(rec) dna[i].push(rec===r?'✅':'❌') })
+ }
+ render()
+}
+function undo(){
+ if(!history.length)return
+ history.pop()
+ dna.forEach(d=>d.pop())
+ render()
+}
+function clearAll(){
+ history=[]
+ last.fill(null)
+ dna.forEach(d=>d.length=0)
+ render()
+}
+const acc=a=>a.length?Math.round(a.filter(x=>x==='✅').length/a.length*100):0
+
+function render(){
+ stats.textContent=`B:${history.filter(x=>x==='B').length} | P:${history.filter(x=>x==='P').length} | T:${history.filter(x=>x==='T').length}`
+ renderBead(); renderBig(); analyze()
+}
+
+function renderBead(){
+ bead.innerHTML=""
+ history.forEach((r,i)=>{
+  let d=document.createElement("div")
+  d.className="cell "+r
+  d.textContent=r
+  d.style.gridColumn=Math.floor(i/6)+1
+  d.style.gridRow=i%6+1
+  bead.appendChild(d)
+ })
+}
+
+function renderBig(){
+ bigroad.innerHTML=""
+ let col=1,row=1,lastR=null,used={}
+ history.forEach(r=>{
+  if(r==='T')return
+  if(lastR===null){col=1;row=1}
+  else if(r===lastR){
+   if(row<6 && !used[`${col},${row+1}`]) row++
+   else col++
+  }else{col++;row=1}
+  used[`${col},${row}`]=true
+  let d=document.createElement("div")
+  d.className="cell "+r
+  d.textContent=r
+  d.style.gridColumn=col
+  d.style.gridRow=row
+  bigroad.appendChild(d)
+  lastR=r
+ })
+}
+
+const lastOf=s=>s[s.length-1]
+const opp=s=>s==='B'?'P':'B'
+const cnt=(s,x)=>s.filter(v=>v===x).length
+const streak=s=>{let k=1;for(let i=s.length-1;i>0;i--){if(s[i]===s[i-1])k++;else break}return k}
+const flipRate=s=>{let c=0;for(let i=1;i<s.length;i++)if(s[i]!==s[i-1])c++;return c/(s.length-1)}
+const balance=s=>Math.abs(cnt(s,'B')-cnt(s,'P'))/s.length>0.2
+const pattern=(s,p)=>s.slice(-p.length).join("")===p.join("")
+const cluster=s=>s.slice(-5).every(v=>v===s[s.length-1])
+
+const strategyDefs=[
+ ["Majority","ฝั่งออกมากกว่า",(s)=>cnt(s,'B')>=cnt(s,'P')?'B':'P'],
+ ["StreakControl","ตัด streak",(s)=>streak(s)>=3?opp(s):lastOf(s)],
+ ["Entropy","ดูการสลับ",(s)=>flipRate(s)>0.55?opp(s):lastOf(s)],
+ ["Reversion","ดึงค่าเฉลี่ย",(s)=>balance(s)?opp(lastOf(s)):lastOf(s)],
+ ["AntiStreak","สวนยาว",(s)=>streak(s)>=4?opp(lastOf(s)):lastOf(s)],
+ ["ShortFlip","สลับสั้น",(s)=>pattern(s,["B","P","B"])?"B":pattern(s,["P","B","P"])?"P":lastOf(s)],
+ ["LongBalance","สมดุลยาว",(s)=>cnt(s,'B')-cnt(s,'P')>3?'P':'B'],
+ ["Volatility","กันเหวี่ยง",(s)=>flipRate(s)>0.6?lastOf(s):opp(lastOf(s))],
+ ["Mirror","กระจก",(s)=>s.length>1?s[s.length-2]:lastOf(s)],
+ ["MomentumFade","แรงหมด",(s)=>streak(s)==2?opp(lastOf(s)):lastOf(s)],
+ ["LateSwitch","ท้ายตัด",(s)=>streak(s)>=5?opp(lastOf(s)):lastOf(s)],
+ ["Cluster","กลุ่มแตก",(s)=>cluster(s)?opp(lastOf(s)):lastOf(s)],
+ ["EdgeDrift","ขอบไหล",(s)=>s.length%2?lastOf(s):opp(lastOf(s))],
+ ["MicroMean","ไมโคร",(s)=>cnt(s.slice(-6),'B')>=3?'B':'P']
+]
+
+function analyze(){
+ let s=history.filter(x=>x!=='T')
+ analysisGrid.innerHTML=""
+ if(s.length<6)return
+ let maxAcc=Math.max(...dna.map(acc))
+ strategyDefs.forEach((def,i)=>{
+  let pick=def[2](s)
+  last[i]=pick
+  analysisGrid.innerHTML+=`
+  <div class="analysis">
+   <h3>${i+1}) ${def[0]}</h3>
+   <div class="desc">${def[1]}</div>
+   <div>ตัวแทง:
+    <span class="${acc(dna[i])===maxAcc?'best':''}">${pick}</span>
+   </div>
+   <div class="per">ความแม่นยำ: ${acc(dna[i])}%</div>
+   <div class="dna-row">${dna[i].join(" ")}</div>
+  </div>`
+ })
+}
+</script>
+</body>
+</html>
